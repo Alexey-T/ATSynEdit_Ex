@@ -386,26 +386,20 @@ function TATAdapterEControl.DebugFoldRanges: string;
 var
   L: TStringList;
   R: PecPublicDataFoldRange;
-  //Idx: integer;
   i: integer;
 begin
   L := TStringList.Create;
   try
-    L.TextLineBreakStyle:= tlbsLF;
+    L.TextLineBreakStyle := tlbsLF;
     for i := 0 to High(AnClient.PublicData.FoldRanges) do
     begin
       R := @AnClient.PublicData.FoldRanges[i];
-      {
-      if R^.Parent>=0 then
-        Idx := R^.Parent //index of the parent item in FoldRanges
-      else
-        Idx := -1;
-      }
-      L.Add(Format('[%d] StartIdx=%d EndIdx=%d Text="%s"',
-        [R^.Index, R^.StartIdx, R^.EndIdx,
-        AnClient.PublicData.Tokens[R^.StartIdx].GetStr(AnClient.Buffer.FText)]));
+      L.Add(Format('[%d] StartIdx=%d EndIdx=%d',
+        [R^.Index, R^.StartIdx, R^.EndIdx
+        //AnClient.PublicData.Tokens[R^.StartIdx].GetStr(AnClient.Buffer.FText)
+        ]));
     end;
-    Result:= L.Text;
+    Result := L.Text;
   finally
     FreeAndNil(L);
   end;
