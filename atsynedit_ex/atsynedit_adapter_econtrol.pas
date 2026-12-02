@@ -396,7 +396,7 @@ begin
       R := @AnClient.PublicData.FoldRanges[i];
       L.Add(Format('[%d] StartIdx=%d EndIdx=%d',
         [R^.Index, R^.StartIdx, R^.EndIdx
-        //AnClient.PublicData.Tokens[R^.StartIdx].GetStr(AnClient.Buffer.FText)
+        //AnClient.PublicData.Tokens[R^.StartIdx].GetString(AnClient.Buffer.FText)
         ]));
     end;
     Result := L.Text;
