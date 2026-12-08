@@ -199,6 +199,7 @@ implementation
 
 uses
   Math,
+  ATSynEdit_Commands,
   ATSynEdit_Ec_ParentCache;
 
 const
@@ -1798,6 +1799,17 @@ begin
   AnClient.TextChangedOnLine(ALine);
 end;
 
+function IsCommandDisablesFastEdit(AValue: integer): boolean;
+begin
+  case AValue of
+    cCommand_TextDuplicateLine,
+    cCommand_TextDeleteLine:
+      Result:= true;
+    else
+      Result:= false;
+  end;
+end;
+
 function TATAdapterEControl.TryFastParse(ALine: SizeInt): boolean;
 var
   Ed: TATSynEdit;
@@ -1854,6 +1866,12 @@ begin
   if (Ed.LastCommand>0) and Ed.LastCommandMultiCarets then
   begin
     FFastParseFailReason:= 'mul_carets_before';
+    Exit;
+  end;
+
+  if IsCommandDisablesFastEdit(Ed.LastCommand) then
+  begin
+    FFastParseFailReason:= 'unsupported_command';
     Exit;
   end;
 
