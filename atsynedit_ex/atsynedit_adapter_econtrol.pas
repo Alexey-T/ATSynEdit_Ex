@@ -82,6 +82,7 @@ type
     FFastParseOkCount,
     FFastParseFailCount: integer;
     FFastParseFailReason: string;
+    FFastParseBusy: boolean;
     function TryFastParse(ALine: SizeInt): boolean;
   private
     procedure ParseBegin;
@@ -1826,6 +1827,12 @@ begin
     Exit;
   end;
 
+  if FFastParseBusy then
+  begin
+    FFastParseFailReason:= 'reentry';
+    Exit;
+  end;
+
   //the parser thread must be idle, and its data must cover the whole text
   if IsParsingBusy or not AnClient.DataComplete then
   begin
@@ -1908,30 +1915,49 @@ begin
     FFragmentClientAnalyzer:= TecClientSyntAnalyzer.Create(Lexer, FFragmentBuffer, false);
   end;
 
-  if not AnClient.SpliceLineFragment(FFragmentClientAnalyzer, ALine, SLine, SParserReason) then
+  if not AnClient.CriSecForParse.TryEnter then
   begin
-    FFastParseFailReason:= 'parser:'+SParserReason;
+    FFastParseFailReason:= 'parsing_busy_cri_sec';
     Exit;
   end;
 
-  Dec(FFastParseFailCount);
-  Inc(FFastParseOkCount);
-  FFastParseFailReason:= '';
+  FFastParseBusy:= true;
+  try
+    if not AnClient.DataComplete then
+    begin
+      FFastParseFailReason:= 'parsing_data_incomplete';
+      Exit;
+    end;
 
-  //the buffer must know the new text: token strings are taken from it by
-  //the rendering, and by the next splice (TypeChangeSafe reads the words
-  //of the old tokens from the buffer text at the positions the previous
-  //splice shifted them to; a stale buffer makes every following edit
-  //fail the fast way with the reason 'parser:type_safe_change').
-  //Only the changed line is patched in place: rebuilding the whole text
-  //and the line-length array is O(text) per keystroke, jerky on huge
-  //files (measured ~45 ms of the 80 ms keystroke on the 9 MB
-  //typescript.js, against ~1 ms for the in-place patch)
-  AnClient.Buffer.ChangeLine(ALine, SLine);
-  AnClient.Buffer.Valid:= true;
+    if not AnClient.SpliceLineFragment(FFragmentClientAnalyzer, ALine, SLine, SParserReason) then
+    begin
+      FFastParseFailReason:= 'parser:'+SParserReason;
+      Exit;
+    end;
 
-  //the same as after the parsing in the thread
-  UpdateRanges;
+    Dec(FFastParseFailCount);
+    Inc(FFastParseOkCount);
+    FFastParseFailReason:= '';
+
+    //the buffer must know the new text: token strings are taken from it by
+    //the rendering, and by the next splice (TypeChangeSafe reads the words
+    //of the old tokens from the buffer text at the positions the previous
+    //splice shifted them to; a stale buffer makes every following edit
+    //fail the fast way with the reason 'parser:type_safe_change').
+    //Only the changed line is patched in place: rebuilding the whole text
+    //and the line-length array is O(text) per keystroke, jerky on huge
+    //files (measured ~45 ms of the 80 ms keystroke on the 9 MB
+    //typescript.js, against ~1 ms for the in-place patch)
+    AnClient.Buffer.ChangeLine(ALine, SLine);
+    AnClient.Buffer.Valid:= true;
+
+    //the same as after the parsing in the thread
+    UpdateRanges;
+  finally
+    FFastParseBusy:= false;
+    AnClient.CriSecForParse.Leave;
+  end;
+
   if Assigned(FOnParseDone) then
     FOnParseDone(Self, 0);
   UpdateEditors(epkBoth);
