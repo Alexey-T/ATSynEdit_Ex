@@ -1856,6 +1856,13 @@ begin
     Exit;
   end;
 
+  if (Ed.LastCommand=cCommand_MoveSelectionUp) or
+    (Ed.LastCommand=cCommand_MoveSelectionDown) then
+  begin
+    FFastParseFailReason:= 'unsupported_ed_command';
+    Exit;
+  end;
+
   //why check (Ed.Carets.Count>1) was not enough?
   //carets were on N adjacent lines and command "delete line" runs ->
   //makes one caret, but need "old path"
