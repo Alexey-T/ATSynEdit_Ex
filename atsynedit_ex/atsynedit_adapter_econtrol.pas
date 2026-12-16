@@ -1857,7 +1857,9 @@ begin
   end;
 
   if (Ed.LastCommand=cCommand_MoveSelectionUp) or
-    (Ed.LastCommand=cCommand_MoveSelectionDown) then
+    (Ed.LastCommand=cCommand_MoveSelectionDown) or
+    (Ed.LastCommand=cCommand_TextDuplicateLine) or
+    (Ed.LastCommand=cCommand_TextDeleteLine) then
   begin
     FFastParseFailReason:= 'unsupported_ed_command';
     Exit;
