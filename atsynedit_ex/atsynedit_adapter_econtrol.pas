@@ -1858,6 +1858,9 @@ begin
 
   if (Ed.LastCommand=cCommand_MoveSelectionUp) or
     (Ed.LastCommand=cCommand_MoveSelectionDown) or
+    (Ed.LastCommand=cCommand_TextTrimSpacesLeft) or
+    (Ed.LastCommand=cCommand_TextTrimSpacesRight) or
+    (Ed.LastCommand=cCommand_TextTrimSpacesAll) or
     (Ed.LastCommand=cCommand_TextDuplicateLine) or
     (Ed.LastCommand=cCommand_TextDeleteLine) then
   begin
