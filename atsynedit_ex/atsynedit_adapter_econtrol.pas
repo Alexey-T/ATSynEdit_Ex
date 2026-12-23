@@ -1352,7 +1352,9 @@ var
 begin
   ClearRanges;
 
+  if not Buffer.Valid then exit;
   if AnClient=nil then exit;
+
   AnClient.CriSecForData.Enter;
   try
     UpdateRangesFoldAndColored;
@@ -1517,6 +1519,7 @@ var
     ch: WideChar;
   begin
     Result:= false;
+    if not Buffer.Valid then exit;
     if not TokensObject.IsIndexValid(AEndTokenIdx+2) then exit; //require 2 next tokens
     tokenA:= TokensObject._GetItemPtr(AEndTokenIdx+1);
     if tokenA^.Range.PointStart.Y <> ALine then exit;
@@ -1525,10 +1528,10 @@ var
     if (tokenA^.Range.PointEnd.Y<>tokenA^.Range.PointStart.Y) or
       (tokenA^.Range.PointEnd.X-tokenA^.Range.PointStart.X<>1) then exit(true);
     N:= Buffer.CaretToStr(tokenA^.Range.PointStart)+1;
-    if N<=Length(Buffer.FText) then
+    if (N>0) and (N<=Length(Buffer.FText)) then
       ch:= Buffer.FText[N]
     else
-      ch:= #0;
+      exit;
     if (ch='{') or (ch='(') or (ch='[') then exit(true);
     tokenNext:= TokensObject._GetItemPtr(AEndTokenIdx+2);
     Result:= tokenNext^.Range.PointStart.Y = ALine;
