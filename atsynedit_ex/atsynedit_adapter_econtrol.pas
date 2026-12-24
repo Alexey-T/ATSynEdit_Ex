@@ -1809,6 +1809,7 @@ var
   SLine: UnicodeString;
   SParserReason: string;
   NCountIndexer, NCountLines, NCaretCol: integer;
+  i, j: integer;
 begin
   Result:= false;
   //count the call as a fallback from the start, it is corrected at the
@@ -1828,6 +1829,22 @@ begin
   begin
     FFastParseFailReason:= 'nil_objects';
     Exit;
+  end;
+
+  //CudaText issue #6761: fast parse splices only the edited line; fold
+  //ranges of blocks outside it (e.g. a folded block above the caret)
+  //cannot be remapped and are dropped for a moment, so the folded block
+  //unfolds and the view jumps to it, until the full parse restores it.
+  //So with any folded block, use the full parse (old way).
+  for i:= 0 to EdList.Count-1 do
+  begin
+    Ed:= TATSynEdit(EdList[i]);
+    for j:= 0 to Ed.Fold.Count-1 do
+      if Ed.Fold.ItemPtr(j)^.Folded then
+      begin
+        FFastParseFailReason:= 'folded_blocks';
+        Exit;
+      end;
   end;
 
   if FFastParseBusy then
