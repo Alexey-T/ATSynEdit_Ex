@@ -64,7 +64,7 @@ type
     procedure DoCheckEditorList; inline;
     procedure ClearFoldIndexers;
     procedure DoFoldAdd(AX, AY, AX2, AY2: integer; AStaple: boolean;
-      const AHint: string; ATag: TATFoldRangeReason);
+      const AHint: string; AReason: TATFoldRangeReason);
     procedure CalcParts(Ed: TATSynEdit;
       var AParts: TATLineParts;
       ALine, AX, ALen: integer;
@@ -1415,7 +1415,7 @@ begin
 end;
 
 procedure TATAdapterEControl.DoFoldAdd(AX, AY, AX2, AY2: integer; AStaple: boolean;
-  const AHint: string; ATag: TATFoldRangeReason);
+  const AHint: string; AReason: TATFoldRangeReason);
 var
   Ed: TATSynEdit;
   PrevRange: PATFoldRange;
@@ -1447,12 +1447,12 @@ begin
           PrevRange^.X2:= AX2;
           PrevRange^.Staple:= AStaple;
           PrevRange^.Hint:= AHint;
-          PrevRange^.Tag:= ATag;
+          PrevRange^.Reason:= AReason;
           Continue; //not Exit: other editors must handle this range too
         end;
       end;
 
-      Ed.Fold.Add(AX, AY, AX2, AY2, AStaple, AHint, ATag);
+      Ed.Fold.Add(AX, AY, AX2, AY2, AStaple, AHint, AReason);
     end;
   end;
 end;
