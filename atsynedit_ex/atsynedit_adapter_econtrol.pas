@@ -637,7 +637,6 @@ begin
     if Ed.Visible then
       Ed.Fold.BackupPersistentRanges;
     Ed.Fold.Clear;
-    //Ed.Strings.ClearSeparators; //separators are not used in this adapter
   end;
 end;
 
