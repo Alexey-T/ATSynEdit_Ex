@@ -1809,7 +1809,7 @@ var
   SLine: UnicodeString;
   SParserReason: string;
   NCountIndexer, NCountLines, NCaretCol: integer;
-  i, j: integer;
+  i: integer;
 begin
   Result:= false;
   //count the call as a fallback from the start, it is corrected at the
@@ -1839,12 +1839,11 @@ begin
   for i:= 0 to EdList.Count-1 do
   begin
     Ed:= TATSynEdit(EdList[i]);
-    for j:= 0 to Ed.Fold.Count-1 do
-      if Ed.Fold.ItemPtr(j)^.Folded then
-      begin
-        FFastParseFailReason:= 'folded_blocks';
-        Exit;
-      end;
+    if Ed.Fold.IsFoldedRangeExists then
+    begin
+      FFastParseFailReason:= 'folded_blocks';
+      Exit;
+    end;
   end;
 
   if FFastParseBusy then
