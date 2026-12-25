@@ -636,7 +636,14 @@ begin
     Ed:= TATSynEdit(EdList[i]);
     if Ed.Visible then
       Ed.Fold.BackupPersistentRanges;
+
     Ed.Fold.Clear;
+    {
+    Ed.Fold.DeleteAllByReasons([
+      TATFoldRangeReason.FromLexer,
+      TATFoldRangeReason.FromUser
+      ]);
+      }
   end;
 end;
 
