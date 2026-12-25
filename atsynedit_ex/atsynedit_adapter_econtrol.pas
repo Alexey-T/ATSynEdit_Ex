@@ -1273,6 +1273,8 @@ begin
     Application.ProcessMessages;
   end;
 
+  HasTreeHelper:= false;
+
   ClearRanges;
 
   if Assigned(FFragmentClientAnalyzer) then
