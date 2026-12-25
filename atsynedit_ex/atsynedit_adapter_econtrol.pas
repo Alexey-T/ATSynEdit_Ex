@@ -64,7 +64,7 @@ type
     procedure DoCheckEditorList; inline;
     procedure ClearFoldIndexers;
     procedure DoFoldAdd(AX, AY, AX2, AY2: integer; AStaple: boolean;
-      const AHint: string; ATag: byte);
+      const AHint: string; ATag: TATFoldRangeReason);
     procedure CalcParts(Ed: TATSynEdit;
       var AParts: TATLineParts;
       ALine, AX, ALen: integer;
@@ -1415,7 +1415,7 @@ begin
 end;
 
 procedure TATAdapterEControl.DoFoldAdd(AX, AY, AX2, AY2: integer; AStaple: boolean;
-  const AHint: string; ATag: byte);
+  const AHint: string; ATag: TATFoldRangeReason);
 var
   Ed: TATSynEdit;
   PrevRange: PATFoldRange;
@@ -1586,7 +1586,7 @@ begin
         Pnt2:= tokenEnd^.Range.PointEnd;
         if Pnt1.Y<0 then Continue;
         if Pnt2.Y<0 then Continue;
-        DoFoldAdd(Pnt1.X+1, Pnt1.Y, Pnt2.X+1, Pnt2.Y, false, '//...', -2);
+        DoFoldAdd(Pnt1.X+1, Pnt1.Y, Pnt2.X+1, Pnt2.Y, false, '//...', TATFoldRangeReason.FromLexer);
       end;
       Continue;
     end;
@@ -1627,7 +1627,7 @@ begin
           SetLength(SHint, Length(SHint)-1);
       end;
 
-      DoFoldAdd(Pnt1.X+1, Pnt1.Y, Pnt2.X+1, Pnt2.Y, R^.Rule.DrawStaple, SHint, 0);
+      DoFoldAdd(Pnt1.X+1, Pnt1.Y, Pnt2.X+1, Pnt2.Y, R^.Rule.DrawStaple, SHint, TATFoldRangeReason.FromLexer);
     end;
 
     //fill FRangesColored
