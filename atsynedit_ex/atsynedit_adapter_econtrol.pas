@@ -71,7 +71,7 @@ type
       AColorFont, AColorBG: TColor;
       var AColorAfterEol: TColor;
       AMainText: boolean);
-    procedure ClearRanges;
+    procedure ClearRanges(AAllRangeReasons: boolean);
     function DoFindToken(APos: TPoint; AExactPos: boolean = false): integer;
     procedure DoFoldFromLinesHidden;
     procedure DoChangeLog(Sender: TObject; ALine: SizeInt);
@@ -622,7 +622,7 @@ begin
   end;
 end;
 
-procedure TATAdapterEControl.ClearRanges;
+procedure TATAdapterEControl.ClearRanges(AAllRangeReasons: boolean);
 var
   Ed: TATSynEdit;
   i: integer;
@@ -637,11 +637,13 @@ begin
     if Ed.Visible then
       Ed.Fold.BackupPersistentRanges;
 
-    //Ed.Fold.Clear;
-    Ed.Fold.DeleteAllByReasons([
-      TATFoldRangeReason.FromLexer,
-      TATFoldRangeReason.FromUser
-      ]);
+    if AAllRangeReasons then
+      Ed.Fold.Clear
+    else
+      Ed.Fold.DeleteAllByReasons([
+        TATFoldRangeReason.FromLexer,
+        TATFoldRangeReason.FromUser
+        ]);
   end;
 end;
 
@@ -1279,7 +1281,7 @@ begin
 
   HasTreeHelper:= false;
 
-  ClearRanges;
+  ClearRanges(true);
 
   if Assigned(FFragmentClientAnalyzer) then
     FreeAndNil(FFragmentClientAnalyzer);
@@ -1356,7 +1358,7 @@ var
   Ed: TATSynEdit;
   i: integer;
 begin
-  ClearRanges;
+  ClearRanges(false);
 
   if not Buffer.Valid then exit;
   if AnClient=nil then exit;
