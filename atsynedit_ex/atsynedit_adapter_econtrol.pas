@@ -102,6 +102,7 @@ type
     procedure UpdateRangesActive(AEdit: TATSynEdit);
     procedure UpdateRangesActiveAll;
     procedure UpdateRangesSublex;
+    procedure UpdateRangesFoldAndColored;
     procedure UpdateEditors(AKind: TATAdapterProgressKind);
     function GetLexer: TecSyntAnalyzer;
     procedure SetLexer(AAnalizer: TecSyntAnalyzer);
@@ -129,7 +130,6 @@ type
     function DebugString: string;
     function DebugFoldRanges: string;
     procedure UpdateRanges;
-    procedure UpdateRangesFoldAndColored;
 
     //tokens
     function GetTokenStyleAtPos(APos: TPoint): TecSyntaxFormat;
