@@ -99,7 +99,6 @@ type
     procedure UpdateBufferFromEvent(Sender: TObject);
     procedure UpdateBuffer(ABuffer: TATStringBuffer);
     procedure UpdatePublicDataNeedTo;
-    procedure UpdateRanges;
     procedure UpdateRangesActive(AEdit: TATSynEdit);
     procedure UpdateRangesActiveAll;
     procedure UpdateRangesSublex;
@@ -129,6 +128,7 @@ type
     property FastParseFailReason: string read FFastParseFailReason;
     function DebugString: string;
     function DebugFoldRanges: string;
+    procedure UpdateRanges;
     procedure UpdateRangesFoldAndColored;
 
     //tokens
