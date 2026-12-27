@@ -62,7 +62,6 @@ type
     procedure DebugIntegersWithPointers(L: TATIntegersWithPointers);
     procedure DebugRangesColored;
     procedure DoCheckEditorList; inline;
-    procedure ClearFoldIndexers;
     procedure DoFoldAdd(AX, AY, AX2, AY2: integer; AStaple: boolean;
       const AHint: string; AReason: TATFoldRangeReason);
     procedure CalcParts(Ed: TATSynEdit;
@@ -1407,19 +1406,6 @@ begin
   Result:= false;
 end;
 
-procedure TATAdapterEControl.ClearFoldIndexers;
-var
-  Ed: TATSynEdit;
-  i: integer;
-begin
-  for i:= 0 to EdList.Count-1 do
-  begin
-    Ed:= TATSynEdit(EdList[i]);
-    if Ed.Visible then
-      Ed.Fold.ClearLineIndexer(Ed.Strings.Count);
-  end;
-end;
-
 procedure TATAdapterEControl.DoFoldAdd(AX, AY, AX2, AY2: integer; AStaple: boolean;
   const AHint: string; AReason: TATFoldRangeReason);
 var
@@ -1572,7 +1558,12 @@ begin
     //don't clear LineIndexer for eg Markdown lexer, which has tree-helper,
     //and YAML_front_matter (in Markdown) gives NFoldRangesCount=1
     if not HasTreeHelper then
-      ClearFoldIndexers;
+      for i:= 0 to EdList.Count-1 do
+      begin
+        Ed:= TATSynEdit(EdList[i]);
+        if Ed.Visible then
+          Ed.Fold.ClearLineIndexer(Ed.Strings.Count);
+      end;
   end
   else
   begin
@@ -1580,8 +1571,11 @@ begin
     //if some fold ranges are alive (made by code-tree helper): cleaning makes
     //gutter fold icons disappear for a moment on each editor change
     for i:= 0 to EdList.Count-1 do
-      if TATSynEdit(EdList[i]).Fold.Count=0 then
-        TATSynEdit(EdList[i]).Fold.ClearLineIndexer(0, true);
+    begin
+      Ed:= TATSynEdit(EdList[i]);
+      if Ed.Fold.Count=0 then
+        Ed.Fold.ClearLineIndexer(0, true);
+    end;
   end;
 
   for i:= 0 to NFoldRangesCount-1 do
