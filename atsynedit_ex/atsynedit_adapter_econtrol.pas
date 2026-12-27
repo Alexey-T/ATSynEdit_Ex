@@ -641,6 +641,7 @@ begin
     else
       Ed.Fold.DeleteAllByReasons([
         TATFoldRangeReason.FromLexer,
+        TATFoldRangeReason.FromLexerComments,
         TATFoldRangeReason.FromUser
         ]);
   end;
@@ -1567,7 +1568,7 @@ begin
         Pnt2:= tokenEnd^.Range.PointEnd;
         if Pnt1.Y<0 then Continue;
         if Pnt2.Y<0 then Continue;
-        DoFoldAdd(Pnt1.X+1, Pnt1.Y, Pnt2.X+1, Pnt2.Y, false, '//...', TATFoldRangeReason.FromLexer);
+        DoFoldAdd(Pnt1.X+1, Pnt1.Y, Pnt2.X+1, Pnt2.Y, false, '//...', TATFoldRangeReason.FromLexerComments);
       end;
       Continue;
     end;
