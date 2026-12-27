@@ -1685,7 +1685,9 @@ begin
   for i:= 0 to EdList.Count-1 do
   begin
     EdTemp:= TATSynEdit(EdList[i]);
-    if EdTemp.Visible then
+    if EdTemp.Visible
+      and (EdTemp.Fold.CountOfLineIndexer=0) //to avoid redundant UpdateLineIndexer after text change
+    then
     begin
       EdTemp.Fold.ClearLineIndexer(EdTemp.Strings.Count, true);
       EdTemp.Fold.UpdateLineIndexer;
