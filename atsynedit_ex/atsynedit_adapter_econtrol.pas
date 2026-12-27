@@ -1575,12 +1575,14 @@ begin
       ClearFoldIndexers;
   end
   else
+  begin
     //for lexers w/o own fold ranges (e.g. Markdown) don't clean LineIndexer,
     //if some fold ranges are alive (made by code-tree helper): cleaning makes
     //gutter fold icons disappear for a moment on each editor change
     for i:= 0 to EdList.Count-1 do
       if TATSynEdit(EdList[i]).Fold.Count=0 then
         TATSynEdit(EdList[i]).Fold.ClearLineIndexer(0, true);
+  end;
 
   for i:= 0 to NFoldRangesCount-1 do
   begin
