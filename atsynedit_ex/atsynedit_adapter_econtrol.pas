@@ -1569,6 +1569,8 @@ begin
   //init Ed.Fold.LineIndexer's
   if NFoldRangesCount>0 then
   begin
+    //don't clear LineIndexer for eg Markdown lexer, which has tree-helper,
+    //and YAML_front_matter (in Markdown) gives NFoldRangesCount=1
     if not HasTreeHelper then
       ClearFoldIndexers;
   end
