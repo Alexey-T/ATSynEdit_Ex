@@ -1568,7 +1568,10 @@ begin
 
   //init Ed.Fold.LineIndexer's
   if NFoldRangesCount>0 then
-    ClearFoldIndexers
+  begin
+    if not HasTreeHelper then
+      ClearFoldIndexers;
+  end
   else
     //for lexers w/o own fold ranges (e.g. Markdown) don't clean LineIndexer,
     //if some fold ranges are alive (made by code-tree helper): cleaning makes
