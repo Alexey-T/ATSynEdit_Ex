@@ -1544,43 +1544,11 @@ var
 begin
   if AnClient=nil then Exit;
 
-  //check folding enabled
   EdCurr:= Editor;
   if EdCurr=nil then exit;
   if not EdCurr.OptFoldEnabled then exit;
   TokensObject:= AnClient.PublicData.Tokens;
   FR:= AnClient.PublicData.FoldRanges;
-
-  (*
-  //2026.12: commented this big block,
-  //in favor of clearing+updating LineIndexer _after_ filling the folding.
-  //if OK, delete the block later.
-
-  if Length(FR)>0 then
-  begin
-    //don't clear LineIndexer for eg Markdown lexer, which has tree-helper,
-    //and YAML_front_matter (in Markdown) gives Length(FR)=1
-    if not HasTreeHelper then
-      for i:= 0 to EdList.Count-1 do
-      begin
-        EdTemp:= TATSynEdit(EdList[i]);
-        if EdTemp.Visible then
-          EdTemp.Fold.ClearLineIndexer(EdTemp.Strings.Count);
-      end;
-  end
-  else
-  begin
-    //for lexers w/o own fold ranges (e.g. Markdown) don't clean LineIndexer,
-    //if some fold ranges are alive (made by code-tree helper): cleaning makes
-    //gutter fold icons disappear for a moment on each editor change
-    for i:= 0 to EdList.Count-1 do
-    begin
-      EdTemp:= TATSynEdit(EdList[i]);
-      if EdTemp.Fold.Count=0 then
-        EdTemp.Fold.ClearLineIndexer(0, true);
-    end;
-  end;
-  *)
 
   for i:= 0 to Length(FR)-1 do
   begin
