@@ -1706,6 +1706,8 @@ begin
   but for 400Kb c++ file, with 1400 fold ranges,
   DoFoldFromLinesHidden works already less than 1ms, fast enough
   }
+
+  //Application.MainForm.Caption:= 'zero line-indexer: '+IntToStr(EdCurr.Fold.CountOfLineIndexerZeroing);
 end;
 
 procedure TATAdapterEControl.DebugIntegersWithPointers(L: TATIntegersWithPointers);
