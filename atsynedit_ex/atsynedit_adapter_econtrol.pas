@@ -1532,7 +1532,7 @@ var
   end;
   //
 var
-  Ed: TATSynEdit;
+  EdCurr, EdTemp: TATSynEdit;
   R: PecPublicDataFoldRange;
   FR: TecPublicDataFoldRanges; //snapshot of PublicData.FoldRanges, stable while CriSecForData is held
   Pnt1, Pnt2, Pnt1Wide, Pnt2Wide: TPoint;
@@ -1545,14 +1545,18 @@ begin
   if AnClient=nil then Exit;
 
   //check folding enabled
-  Ed:= Editor;
-  if Ed=nil then exit;
-  if not Ed.OptFoldEnabled then exit;
+  EdCurr:= Editor;
+  if EdCurr=nil then exit;
+  if not EdCurr.OptFoldEnabled then exit;
   TokensObject:= AnClient.PublicData.Tokens;
   FR:= AnClient.PublicData.FoldRanges;
   NFoldRangesCount:= Length(FR);
 
-  //init Ed.Fold.LineIndexer's
+  (*
+  //2026.12: commented this big block,
+  //in favor of clearing+updating LineIndexer _after_ filling the folding.
+  //if OK, delete the block later.
+
   if NFoldRangesCount>0 then
   begin
     //don't clear LineIndexer for eg Markdown lexer, which has tree-helper,
@@ -1560,9 +1564,9 @@ begin
     if not HasTreeHelper then
       for i:= 0 to EdList.Count-1 do
       begin
-        Ed:= TATSynEdit(EdList[i]);
-        if Ed.Visible then
-          Ed.Fold.ClearLineIndexer(Ed.Strings.Count);
+        EdTemp:= TATSynEdit(EdList[i]);
+        if EdTemp.Visible then
+          EdTemp.Fold.ClearLineIndexer(EdTemp.Strings.Count);
       end;
   end
   else
@@ -1572,11 +1576,12 @@ begin
     //gutter fold icons disappear for a moment on each editor change
     for i:= 0 to EdList.Count-1 do
     begin
-      Ed:= TATSynEdit(EdList[i]);
-      if Ed.Fold.Count=0 then
-        Ed.Fold.ClearLineIndexer(0, true);
+      EdTemp:= TATSynEdit(EdList[i]);
+      if EdTemp.Fold.Count=0 then
+        EdTemp.Fold.ClearLineIndexer(0, true);
     end;
   end;
+  *)
 
   for i:= 0 to NFoldRangesCount-1 do
   begin
@@ -1677,12 +1682,20 @@ begin
     end;
   end;
 
-  //WriteLn('FoldLineIndexer:'#10, Ed.Fold.MessageLineIndexer(100000)); //debug
+  for i:= 0 to EdList.Count-1 do
+  begin
+    EdTemp:= TATSynEdit(EdList[i]);
+    if EdTemp.Visible then
+    begin
+      EdTemp.Fold.ClearLineIndexer(EdTemp.Strings.Count, true);
+      EdTemp.Fold.UpdateLineIndexer;
+    end;
+  end;
 
   //this list is not sorted so create internal indexer
   FRangesColoredBounds.UpdateBoundIndexer;
 
-  FRangesColored.UpdateLineIndexer(Ed.Strings.Count);
+  FRangesColored.UpdateLineIndexer(EdCurr.Strings.Count);
   //FRangesColored.DebugLineIndexer;
 
   //maybe some blocks were folded before - restore their folded-states
