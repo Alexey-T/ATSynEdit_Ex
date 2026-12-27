@@ -1540,7 +1540,7 @@ var
   SHint: string;
   tokenStart, tokenEnd: PecSyntToken;
   ColoredRange: TATSortedRange;
-  NFoldRangesCount, i: integer;
+  i: integer;
 begin
   if AnClient=nil then Exit;
 
@@ -1550,17 +1550,16 @@ begin
   if not EdCurr.OptFoldEnabled then exit;
   TokensObject:= AnClient.PublicData.Tokens;
   FR:= AnClient.PublicData.FoldRanges;
-  NFoldRangesCount:= Length(FR);
 
   (*
   //2026.12: commented this big block,
   //in favor of clearing+updating LineIndexer _after_ filling the folding.
   //if OK, delete the block later.
 
-  if NFoldRangesCount>0 then
+  if Length(FR)>0 then
   begin
     //don't clear LineIndexer for eg Markdown lexer, which has tree-helper,
-    //and YAML_front_matter (in Markdown) gives NFoldRangesCount=1
+    //and YAML_front_matter (in Markdown) gives Length(FR)=1
     if not HasTreeHelper then
       for i:= 0 to EdList.Count-1 do
       begin
@@ -1583,7 +1582,7 @@ begin
   end;
   *)
 
-  for i:= 0 to NFoldRangesCount-1 do
+  for i:= 0 to Length(FR)-1 do
   begin
     if Application.Terminated then exit;
 
